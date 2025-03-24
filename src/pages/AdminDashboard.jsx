@@ -6,14 +6,15 @@ function AdminDashboard() {
   const [buses, setBuses] = useState([]);
   const [newBus, setNewBus] = useState({
     busNumber: "",
-    name:"",
-    seats: '',
-    fare: '',
+    name: "",
+    seats: "",
+    fare: "",
     source: "",
     destination: "",
     startingTime: "",
-    departureDate: ""
+    departureDate: "",
   });
+
   const navigate = useNavigate();
 
   const changevalue = (e) => {
@@ -25,103 +26,67 @@ function AdminDashboard() {
   }, []);
 
   const fetchBuses = async () => {
-   
     const response = await axios.get("http://localhost:8080/api/buses");
     setBuses(response.data);
-      
   };
 
   const handleAddBus = async () => {
-      await axios.post("http://localhost:8080/api/buses", newBus,)
-      .then(alert('added sucesfully'))    
+    await axios.post("http://localhost:8080/api/buses", newBus);
+    alert("Added successfully");
+    fetchBuses();
   };
 
   const handleDeleteBus = async (id) => {
-    
-      await axios.delete(`http://localhost:8080/api/buses/${id}`)
-      .then(alert('deleted sucessfully'))
-      
+    await axios.delete(`http://localhost:8080/api/buses/${id}`);
+    alert("Deleted successfully");
+    fetchBuses();
   };
 
   return (
-    <div>
-      <h2>Admin Dashboard</h2>
-
-      <h3>Add New Bus</h3>
-      <div>
-          <input
-            type="text"
-            name="busNumber"
-            placeholder="Bus Number"
-            value={newBus.busNumber}
-            onChange={changevalue}
-          />
-          <input
-            type="text"
-            name="name"
-            placeholder="Bus Name"
-            value={newBus.name}
-            onChange={changevalue}
-          />
-          <input
-            type="text"
-            name="source"
-            placeholder="Source"
-            value={newBus.source}
-            onChange={changevalue}
-          />
-          <input
-            type="text"
-            name="destination"
-            placeholder="Destination"
-            value={newBus.destination}
-            onChange={changevalue}
-          />
-          <input
-            type="time"
-            name="startingTime"
-            placeholder="Starting Time"
-            value={newBus.startingTime}
-            onChange={changevalue}
-          />
-          <input
-            type="date"
-            name="departureDate"
-            placeholder="Departure Date"
-            value={newBus.departureDate}
-            onChange={changevalue}
-          />
-          <input
-            type="number"
-            name="fare"
-            placeholder="Fare"
-            value={newBus.fare}
-            onChange={changevalue}
-          />
-          <input
-            type="number"
-            name="seats"
-            placeholder="Seats"
-            value={newBus.seats}
-            onChange={changevalue}
-          />
-          <button onClick={handleAddBus}>Add Bus</button>
+    <div className="min-h-screen bg-gray-100 p-8">
+      <h2 className="text-3xl font-bold text-center text-gray-800 mb-6">Admin Dashboard</h2>
+      
+      <div className="max-w-3xl mx-auto bg-white p-6 rounded-lg shadow-lg">
+        <h3 className="text-xl font-semibold text-gray-700 mb-4">Add New Bus</h3>
+        <div className="grid grid-cols-2 gap-4">
+          {Object.keys(newBus).map((key) => (
+            <input
+              key={key}
+              type={key === "fare" || key === "seats" ? "number" : key === "startingTime" ? "time" : key === "departureDate" ? "date" : "text"}
+              name={key}
+              placeholder={key.replace(/([A-Z])/g, " $1").trim()}
+              value={newBus[key]}
+              onChange={changevalue}
+              className="p-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+          ))}
+        </div>
+        <button
+          onClick={handleAddBus}
+          className="mt-4 w-full bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
+        >
+          Add Bus
+        </button>
       </div>
 
-      <h3>Manage Buses</h3>
-      <ul>
-        {buses.map((bus) => (
-          <li key={bus.id}>
-            Bus Number: {bus.busNumber} - Seats: {bus.seats} - Fare: {bus.fare}{" "}
-            - Source: {bus.source} - Destination: {bus.destination} - Starting
-            Time: {bus.startingTime} - Departure Date: {bus.departureDate}
-            <button onClick={() => handleDeleteBus(bus.id)}>Delete</button>
-          </li>
-        ))}
-      </ul>
-
-     
-      
+      <div className="max-w-4xl mx-auto mt-8 bg-white p-6 rounded-lg shadow-lg">
+        <h3 className="text-xl font-semibold text-gray-700 mb-4">Manage Buses</h3>
+        <ul className="divide-y divide-gray-200">
+          {buses.map((bus) => (
+            <li key={bus.id} className="p-4 flex justify-between items-center">
+              <span className="text-gray-800 font-medium">
+                {bus.busNumber} - {bus.name} | {bus.source} → {bus.destination} | Seats: {bus.seats} | Fare: ₹{bus.fare}
+              </span>
+              <button
+                onClick={() => handleDeleteBus(bus.id)}
+                className="bg-red-500 hover:bg-red-700 text-white font-bold py-1 px-3 rounded"
+              >
+                Delete
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 }

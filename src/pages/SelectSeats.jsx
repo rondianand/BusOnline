@@ -4,7 +4,7 @@ import { useParams, useNavigate } from "react-router-dom";
 
 function SelectSeats() {
     const { busId } = useParams();
-    const navigate = useNavigate(); // For navigation to payment page
+    const navigate = useNavigate();
 
     const [bus, setBus] = useState(null);
     const [totalSeats, setTotalSeats] = useState(0);
@@ -16,7 +16,6 @@ function SelectSeats() {
 
     const totalFareAmount = selectedSeats.length * farePerSeat;
 
-    // Fetch bus details
     useEffect(() => {
         const fetchBusDetails = async () => {
             try {
@@ -31,31 +30,25 @@ function SelectSeats() {
         fetchBusDetails();
     }, [busId]);
 
-    // Fetch booked seats
     useEffect(() => {
         const fetchBookedSeats = async () => {
             try {
                 const response = await axios.get(`http://localhost:8080/api/bookings/${busId}`);
-                console.log("API Response:", response.data); // Debug API response
-                
                 if (response.data && Array.isArray(response.data)) {
                     const booked = response.data.map((booking) => booking.seatNumber);
                     setBookedSeats(booked);
                 } else {
-                    console.error("Invalid API response format:", response.data);
                     setBookedSeats([]);
                 }
             } catch (error) {
-                console.error("Error fetching booked seats:", error);
                 setBookedSeats([]);
             }
         };
         fetchBookedSeats();
     }, [busId]);
 
-    // Handle seat selection
     const handleSeatClick = (seat) => {
-        if (bookedSeats.includes(seat)) return; // Prevent selecting booked seats
+        if (bookedSeats.includes(seat)) return;
         if (selectedSeats.includes(seat)) {
             setSelectedSeats(selectedSeats.filter((s) => s !== seat));
             const updatedDetails = { ...passengerDetails };
@@ -70,7 +63,6 @@ function SelectSeats() {
         }
     };
 
-    // Handle passenger input
     const handleInputChange = (seat, field, value) => {
         setPassengerDetails({
             ...passengerDetails,
@@ -78,14 +70,12 @@ function SelectSeats() {
         });
     };
 
-    // Handle booking submission & navigate to payment
     const handleProceedToPayment = async (e) => {
         e.preventDefault();
         if (selectedSeats.length !== numSeats) {
             alert(`Please select exactly ${numSeats} seat(s).`);
             return;
         }
-
         for (let seat of selectedSeats) {
             const details = passengerDetails[seat];
             if (!details || !details.name || !details.age || !details.email || !details.phone) {
@@ -93,11 +83,10 @@ function SelectSeats() {
                 return;
             }
         }
-
         const bookingData = {
             busId: busId,
             totalFareAmount: totalFareAmount,
-            bookingDetails: selectedSeats.map((seat) => ({ 
+            bookingDetails: selectedSeats.map((seat) => ({
                 seatNumber: seat,
                 name: passengerDetails[seat].name,
                 age: passengerDetails[seat].age,
@@ -105,37 +94,35 @@ function SelectSeats() {
                 phone: passengerDetails[seat].phone,
             })),
         };
-
-        // Navigate to payment page with booking data
         navigate("/payment", { state: { bookingData } });
     };
 
     return (
-        <div className="container">
-            <h1>Bus Seat Booking</h1>
-            <h2>Bus ID: {busId}</h2>
-            <h2>Fare per seat:₹ {farePerSeat}</h2>
-            <h2>Total Fare:₹ {totalFareAmount}</h2>
-
-            <form onSubmit={handleProceedToPayment}>
-                <label>Select Number of Seats: </label>
-                <select value={numSeats} onChange={(e) => setNumSeats(parseInt(e.target.value))}>
+        <div className="container mx-auto p-4">
+            <h1 className="text-2xl font-bold mb-4">Bus Seat Booking</h1>
+            <h2 className="text-lg">Bus ID: {busId}</h2>
+            <h2 className="text-lg">Fare per seat: ₹{farePerSeat}</h2>
+            <h2 className="text-lg font-semibold">Total Fare: ₹{totalFareAmount}</h2>
+            <form onSubmit={handleProceedToPayment} className="mt-4">
+                <label className="block mb-2">Select Number of Seats:</label>
+                <select 
+                    className="border p-2 rounded"
+                    value={numSeats} 
+                    onChange={(e) => setNumSeats(parseInt(e.target.value))}
+                >
                     {[1, 2, 3, 4, 5].map((num) => (
                         <option key={num} value={num}>{num}</option>
                     ))}
                 </select>
-
-                <h3>Select Your Seats:</h3>
-                <div className="seat-grid">
+                <h3 className="mt-4 font-bold">Select Your Seats:</h3>
+                <div className="grid grid-cols-6 gap-2 mt-2">
                     {Array.from({ length: totalSeats }, (_, i) => i + 1).map((seat) => (
                         <button
                             key={seat}
                             type="button"
-                            className={`seat-button ${
-                                bookedSeats.includes(seat) ? "seat-booked" :
-                                selectedSeats.includes(seat) ? "seat-selected" :
-                                "seat-available"
-                            }`}
+                            className={`p-2 border rounded w-12 text-center transition-all 
+                                ${bookedSeats.includes(seat) ? "bg-red-400 cursor-not-allowed" : 
+                                selectedSeats.includes(seat) ? "bg-green-500 text-white" : "bg-gray-200"}`}
                             onClick={() => handleSeatClick(seat)}
                             disabled={bookedSeats.includes(seat)}
                         >
@@ -143,46 +130,27 @@ function SelectSeats() {
                         </button>
                     ))}
                 </div>
-
-                <h3>Enter Passenger Details:</h3>
+                <h3 className="mt-4 font-bold">Enter Passenger Details:</h3>
                 {selectedSeats.map((seat) => (
-                    <div key={seat} className="passenger-details">
-                        <h4>Seat {seat}</h4>
-                        <input
-                            type="text"
-                            placeholder="Name"
-                            value={passengerDetails[seat]?.name || ""}
-                            onChange={(e) => handleInputChange(seat, "name", e.target.value)}
-                            required
-                        />
-                        <input
-                            type="number"
-                            placeholder="Age"
-                            value={passengerDetails[seat]?.age || ""}
-                            onChange={(e) => handleInputChange(seat, "age", e.target.value)}
-                            required
-                        />
-                        <input
-                            type="email"
-                            placeholder="Email"
-                            value={passengerDetails[seat]?.email || ""}
-                            onChange={(e) => handleInputChange(seat, "email", e.target.value)}
-                            required
-                        />
-                        <input
-                            type="tel"
-                            placeholder="Phone Number"
-                            value={passengerDetails[seat]?.phone || ""}
-                            onChange={(e) => handleInputChange(seat, "phone", e.target.value)}
-                            required
-                        />
+                    <div key={seat} className="border p-4 my-2 rounded">
+                        <h4 className="font-semibold">Seat {seat}</h4>
+                        <input className="block border p-2 my-1 w-full" type="text" placeholder="Name" 
+                            value={passengerDetails[seat]?.name || ""} 
+                            onChange={(e) => handleInputChange(seat, "name", e.target.value)} required />
+                        <input className="block border p-2 my-1 w-full" type="number" placeholder="Age" 
+                            value={passengerDetails[seat]?.age || ""} 
+                            onChange={(e) => handleInputChange(seat, "age", e.target.value)} required />
+                        <input className="block border p-2 my-1 w-full" type="email" placeholder="Email" 
+                            value={passengerDetails[seat]?.email || ""} 
+                            onChange={(e) => handleInputChange(seat, "email", e.target.value)} required />
+                        <input className="block border p-2 my-1 w-full" type="tel" placeholder="Phone" 
+                            value={passengerDetails[seat]?.phone || ""} 
+                            onChange={(e) => handleInputChange(seat, "phone", e.target.value)} required />
                     </div>
                 ))}
-
-                <button type="submit">Proceed to Payment</button>
+                <button type="submit" className="bg-blue-500 text-white p-2 rounded mt-4">Proceed to Payment</button>
             </form>
         </div>
     );
 }
-
 export default SelectSeats;

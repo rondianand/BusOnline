@@ -9,6 +9,7 @@ import SelectSeats from "./pages/SelectSeats";
 import AdminDashboard from "./pages/AdminDashboard";
 import PaymentPage from "./pages/PaymentPage";
 import TicketPage from "./pages/TicketPage";
+import { contact } from "./pages/contact";
 
 function App() {
   return (
@@ -23,6 +24,7 @@ function App() {
         <Route path="/payment" element={<PaymentPage />} />
         <Route path="/admin" element={<AdminDashboard />} />
         <Route path="/ticket" element={<TicketPage />} />
+        <Route path="/contact" element ={<contact/>}/>
       </Routes>
     </Router>
   );
